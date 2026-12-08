@@ -1,0 +1,36 @@
+# Etape 1 - serveur de test python -m http.server 8000 --bind 127.0.0.1 lance - 2026-12-08T16:11:05+01:00
+
+LocalAddress LocalPort OwningProcess Process                 
+------------ --------- ------------- -------                 
+::                 135           636 svchost                 
+0.0.0.0            135           636 svchost                 
+::                 445             4 System                  
+127.0.0.1         1001             4 System                  
+127.0.0.1         4709         11164 wpscloudsvr             
+0.0.0.0           5040          6680 svchost                 
+127.0.0.1         5354          4188 mDNSResponder           
+::                5357             4 System                  
+127.0.0.1         6463          4588 Discord                 
+127.0.0.1         8000         12272 python                  
+127.0.0.1        27015          5116 AppleMobileDeviceService
+127.0.0.1        28385             4 System                  
+127.0.0.1        28390             4 System                  
+127.0.0.1        49350         13744 esrv_svc                
+127.0.0.1        49351          7284 esrv                    
+0.0.0.0          49664           876 lsass                   
+::               49664           876 lsass                   
+::               49665           716 wininit                 
+0.0.0.0          49665           716 wininit                 
+::               49666          1684 svchost                 
+0.0.0.0          49666          1684 svchost                 
+::               49667          1172 svchost                 
+0.0.0.0          49667          1172 svchost                 
+127.0.0.1        50911          5140 ss_conn_service         
+127.0.0.1        50912          5148 ss_conn_service2        
+::               62694          4904 spoolsv                 
+0.0.0.0          62694          4904 spoolsv                 
+::               62698           824 services                
+0.0.0.0          62698           824 services                
+
+
+

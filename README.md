@@ -1,5 +1,25 @@
 # Nmap Guardian
 
+## Livrables du mini-projet P2 (M111 — ENSIASD)
+
+**Groupe P2 :** Souhail Ziane, Maroua Laaouichi, Oumayma Khatim, Soufiane Ikene, Bassma Chaikhoukh.
+
+| Livrable | Emplacement |
+|---|---|
+| Rapport final (résultats et analyse) | [`rapport/rapport.pdf`](rapport/rapport.pdf) (source : [`rapport/rapport.html`](rapport/rapport.html)) |
+| Compte rendu d'avancement | [`rapport/compte_rendu_avancement.pdf`](rapport/compte_rendu_avancement.pdf) (source LaTeX à côté) |
+| Preuves : journaux Nmap, état des ports en écoute, curl, remédiation | [`preuves/logs/`](preuves/logs/) |
+| Preuves : captures d'écran avant/après | [`preuves/captures/`](preuves/captures/) et [`docs/screenshots/`](docs/screenshots/) |
+| Preuves : historique des scans (XML Nmap brut et constats) | [`preuves/historique/`](preuves/historique/) |
+| Code source, configuration et scripts | [`app.py`](app.py), [`templates/`](templates/), [`static/`](static/), [`baseline.json`](baseline.json), [`requirements.txt`](requirements.txt), [`run.bat`](run.bat) |
+| Présentation de soutenance | [`presentation/soutenance.pdf`](presentation/soutenance.pdf) (source : [`presentation/soutenance.html`](presentation/soutenance.html)) |
+| Contributions de chaque membre | [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) |
+| Guide en darija | [`docs/guide-darija.md`](docs/guide-darija.md) |
+
+**Résultats clés (8 décembre 2026, cible 127.0.0.1) :** le serveur de test sur le port 8000 a été détecté, puis arrêté, et sa fermeture a été vérifiée (indice 29 → 41). Le scan complet trouve 22 ports TCP ouverts, contre 5 dans le top 1000. SMB (445) est l'exposition prioritaire : la signature n'y est pas exigée. Aucune vulnérabilité n'a été confirmée par NSE, et une étiquette CVE affichée par l'outil s'est révélée être un faux positif.
+
+---
+
 Nmap Guardian is a local-only Flask dashboard for the **Cartographie et services exposés** coursework project. It uses Nmap to inventory exposed services on `127.0.0.1`, explain unexpected ports, provide safe manual remediation guidance, and verify the result with a subsequent scan.
 
 > The application is intentionally locked to localhost. Do not modify it to scan networks or systems without explicit authorization.

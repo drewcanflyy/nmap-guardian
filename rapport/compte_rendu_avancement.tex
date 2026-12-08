@@ -1,0 +1,160 @@
+\documentclass[a4paper,10pt]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[top=1.1cm, bottom=1.1cm, left=1.5cm, right=1.5cm]{geometry}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{mdframed}
+
+% ── Colors ────────────────────────────────────────────────────────────────────
+\definecolor{primary}{HTML}{1E3A5F}
+\definecolor{accent}{HTML}{2980B9}
+\definecolor{lightgray}{HTML}{F8FAFC}
+\definecolor{bordergray}{HTML}{E2E8F0}
+\definecolor{darkgray}{HTML}{4A5568}
+\definecolor{rowalt}{HTML}{F1F5F9}
+
+% Status badge colors
+\definecolor{greenbg}{HTML}{DCFCE7}
+\definecolor{greentext}{HTML}{15803D}
+\definecolor{orangebg}{HTML}{FEF3C7}
+\definecolor{orangetext}{HTML}{B45309}
+
+% ── Section styling ───────────────────────────────────────────────────────────
+\titleformat{\section}
+  {\color{primary}\bfseries\small\uppercase}
+  {}{0em}
+  {}[\vspace{-3pt}\color{accent}\titlerule]
+\titlespacing{\section}{0pt}{5pt}{3pt}
+
+% ── Header / Footer ───────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\color{darkgray} Module M111 — Introduction to Cybersecurity}
+\fancyhead[R]{\footnotesize\color{darkgray} ENSIASID — Année Universitaire 2026/2027}
+\fancyfoot[C]{\footnotesize\color{darkgray} Page 1/1 — Compte rendu d'avancement — Mini-projet P2}
+
+% ── Hyperref ─────────────────────────────────────────────────────────────────
+\hypersetup{colorlinks=true, urlcolor=accent, linkcolor=primary}
+
+% ── Status Pill Macro ─────────────────────────────────────────────────────────
+\newcommand{\statusDone}{\colorbox{greenbg}{\textcolor{greentext}{\textbf{\scriptsize\textsf{Terminé}}}}}
+\newcommand{\statusWip}{\colorbox{orangebg}{\textcolor{orangetext}{\textbf{\scriptsize\textsf{En cours}}}}}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+\thispagestyle{fancy}
+
+% ── HEADER BLOC ──────────────────────────────────────────────────────────────
+\begin{mdframed}[backgroundcolor=primary, linewidth=0pt,
+  innertopmargin=7pt, innerbottommargin=7pt,
+  innerleftmargin=12pt, innerrightmargin=12pt]
+
+\color{white}
+\noindent
+\begin{minipage}[c]{0.78\textwidth}
+  {\large\bfseries Compte Rendu d'Avancement — Mini-Projet P2}\\[2pt]
+  {\small\textbf{Sujet :} Cartographie du réseau local et inventaire des services exposés (Nmap)}
+\end{minipage}%
+\begin{minipage}[c]{0.22\textwidth}
+  \raggedleft
+  \colorbox{accent}{\color{white}\bfseries\small\quad Groupe P2 \quad}
+\end{minipage}
+
+\vspace{4pt}
+\hrule height 0.4pt \color{white}
+\vspace{3pt}
+
+{\footnotesize
+\textbf{Membres :} Souhail \textsc{Ziane}, Maroua \textsc{Laaouichi}, Oumayma \textsc{Khatim}, Soufiane \textsc{Ikene}, Bassma \textsc{Chaikhoukh} \hfill \textbf{Date :} 15/11/2026
+}
+\end{mdframed}
+
+\vspace{1pt}
+
+% ── 1. RÉPARTITION DES TÂCHES ─────────────────────────────────────────────────
+\section{1. Répartition des tâches entre les membres}
+
+\vspace{1pt}
+\renewcommand{\arraystretch}{1.3}
+\small
+\noindent
+\begin{tabularx}{\textwidth}{
+  >{\bfseries\color{primary}\centering\arraybackslash}p{0.5cm}
+  >{\bfseries\color{primary}}p{3.8cm}
+  X
+  >{\centering\arraybackslash}p{2.3cm}
+}
+\rowcolor{primary}
+\textcolor{white}{\textbf{\#}} &
+\textcolor{white}{\textbf{Membre du groupe}} &
+\textcolor{white}{\textbf{Rôle \& Tâches assignées}} &
+\textcolor{white}{\textbf{Statut}} \\
+\midrule
+1 & Souhail \textsc{Ziane} & Backend Flask, orchestration des scans Nmap \& moteur de corrélation CVE & \statusDone \\
+\rowcolor{rowalt}
+2 & Maroua \textsc{Laaouichi} & Conception des profils de scan Nmap (scripts NSE) \& tests comparatifs & \statusDone \\
+3 & Oumayma \textsc{Khatim} & Formalisation des plans de remédiation (PowerShell / Linux) \& baseline & \statusDone \\
+\rowcolor{rowalt}
+4 & Soufiane \textsc{Ikene} & Interface web (UI/UX), visualisations \& tests d'exposition locale & \statusDone \\
+5 & Bassma \textsc{Chaikhoukh} & Documentation technique, analyse des risques \& préparation du rapport final & \statusWip \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+
+% ── 2. TRAVAUX RÉALISÉS ───────────────────────────────────────────────────────
+\section{2. Travaux réalisés et état de l'environnement technique}
+
+\begin{itemize}[leftmargin=1.2em, itemsep=1.2pt, topsep=1pt]
+  \item \textbf{Dashboard d'automatisation (Nmap Guardian) :} Application web locale développée sous Flask permettant de piloter Nmap sur \texttt{127.0.0.1} sans ligne de commande complexe.
+  \item \textbf{6 Profils de scan opérationnels :} Intégration de profils adaptés aux exigences du projet : \texttt{quick} (1\,000 ports TCP), \texttt{vuln} (détection fine de versions), \texttt{deep} (65\,535 ports), \texttt{deepver}, \texttt{udp} (top 100 UDP), et \texttt{verify} (audit via scripts NSE).
+  \item \textbf{Moteur de corrélation de vulnérabilités (CVE) :} Base de connaissances locale associant automatiquement les services identifiés aux CVEs critiques (ex. EternalBlue, BlueKeep, vsftpd) complétée par l'analyse des outputs scripts Nmap.
+  \item \textbf{Génération de remédiations \& Baseline :} Recommandations guidées avec commandes adaptées (Windows / Linux), bouton d'arrêt sécurisé des serveurs de test et gestion d'une liste blanche (baseline).
+  \item \textbf{Comparaison différentielle :} Calcul automatique des deltas (ports nouvellement ouverts ou fermés) entre scans successifs.
+  \item \textbf{Dépôt de versionnement public :} Code source hébergé sur GitHub : \href{https://github.com/drewcanflyy/nmap-guardian}{\texttt{github.com/drewcanflyy/nmap-guardian}}.
+\end{itemize}
+
+\vspace{1pt}
+\begin{mdframed}[backgroundcolor=lightgray, linecolor=bordergray, linewidth=0.5pt,
+  innertopmargin=3pt, innerbottommargin=3pt,
+  innerleftmargin=8pt, innerrightmargin=8pt]
+\footnotesize
+\textbf{\color{primary}Environnement technique validé :} Windows 11 / Linux · Python 3.13 (Flask) · Nmap 7.993 (Npcap) · Target : \texttt{127.0.0.1} · Git
+\end{mdframed}
+
+\vspace{3pt}
+
+% ── 3. DIFFICULTÉS RENCONTRÉES ────────────────────────────────────────────────
+\section{3. Difficultés rencontrées et solutions apportées}
+
+\begin{itemize}[leftmargin=1.2em, itemsep=1.2pt, topsep=1pt]
+  \item \textbf{Intégration Windows de Nmap :} Binaire absent du \texttt{PATH} système par défaut $\rightarrow$ Résolu par une routine Python de détection automatique des répertoires d'installation usuels.
+  \item \textbf{Scans UDP \& privilèges :} Les scans UDP nécessitent des privilèges élevés et retournent un statut \texttt{open|filtered} ambigu $\rightarrow$ Gestion de ce cas spécifique documentée et isolée dans le tableau de bord.
+  \item \textbf{Parsing des résultats Nmap :} Variabilité des formats de sortie textuels $\rightarrow$ Standardisation sur l'export XML (\texttt{-oX}) et extraction ciblée via \texttt{xml.etree.ElementTree}.
+\end{itemize}
+
+\vspace{3pt}
+
+% ── 4. PROCHAINES ÉTAPES ──────────────────────────────────────────────────────
+\section{4. Prochaines étapes prévues}
+
+\begin{itemize}[leftmargin=1.2em, itemsep=1.2pt, topsep=1pt]
+  \item Conduire la campagne de validation expérimentale avant/après (serveur web Python/Node de test exposé puis remédié).
+  \item Finaliser la rédaction du rapport technique d'évaluation (P2) et formaliser les livrables exigés par le cours.
+  \item Élaborer le support de présentation (slides) et répéter le scénario de démonstration live pour la soutenance.
+\end{itemize}
+
+\end{document}

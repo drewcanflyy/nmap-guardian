@@ -1,0 +1,8 @@
+# Etape 1 - requete HTTP vers le service de test - 2026-12-08T16:11:07+01:00
+$ curl -sI http://127.0.0.1:8000/
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.13.9
+Date: Tue, 08 Dec 2026 15:11:08 GMT
+Content-type: text/html; charset=utf-8
+Content-Length: 567
+

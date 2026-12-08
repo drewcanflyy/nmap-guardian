@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Soutenance — Mini-projet P2 — Cartographie et services exposés</title>
+<style>
+  @page { size: 338.67mm 190.5mm; margin: 0; }
+  :root { --bg:#0c1118; --panel:#141b25; --line:#263142; --ink:#e8edf4; --muted:#8d9bb0; --accent:#4aa8ff;
+          --good:#34d399; --rev:#fbbf24; --dan:#f87171; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #000; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  .slide { width: 338.67mm; height: 190.5mm; background: var(--bg); position: relative; overflow: hidden;
+           padding: 18mm 22mm 16mm; break-after: page; display: flex; flex-direction: column; }
+  @media screen { .slide { margin: 0 auto 12px; } }
+  .kicker { font-family: Consolas, monospace; font-size: 11pt; letter-spacing: .14em; color: var(--accent); text-transform: uppercase; }
+  h1 { font-size: 38pt; margin: 6mm 0 4mm; line-height: 1.08; letter-spacing: -.01em; }
+  h2 { font-size: 27pt; margin: 3mm 0 7mm; line-height: 1.15; letter-spacing: -.01em; }
+  p, li { font-size: 15.5pt; line-height: 1.45; color: #cdd6e2; }
+  ul { margin: 0; padding-left: 7mm; } li { margin-bottom: 3mm; }
+  b { color: var(--ink); }
+  code, .mono { font-family: Consolas, monospace; font-size: .88em; color: #bfe0ff; }
+  .foot { position: absolute; left: 22mm; right: 22mm; bottom: 8mm; display: flex; justify-content: space-between;
+          font-family: Consolas, monospace; font-size: 9pt; color: #5d6b80; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 4mm; padding: 6mm 7mm; }
+  .card h3 { margin: 0 0 3mm; font-size: 15pt; }
+  pre { margin: 0; font-family: Consolas, monospace; font-size: 12.5pt; line-height: 1.5; color: #d3dceb; white-space: pre; }
+  .g { color: var(--good); } .r { color: var(--rev); } .d { color: var(--dan); } .m { color: var(--muted); } .a { color: var(--accent); }
+  .big { font-size: 64pt; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7mm; margin-top: auto; margin-bottom: 8mm; }
+  .stat { border-top: 2px solid var(--line); padding-top: 4mm; }
+  .stat .big { font-size: 40pt; } .stat span { display: block; font-size: 12pt; color: var(--muted); margin-top: 2mm; }
+  .shot { border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; height: 100%; }
+  .shot img { width: 100%; display: block; }
+  .pill { display: inline-block; padding: .5mm 3mm; border-radius: 10mm; font-size: 11pt; font-weight: 700; font-family: Consolas, monospace; }
+  .pg { background: rgba(52,211,153,.14); color: var(--good); } .pr { background: rgba(251,191,36,.14); color: var(--rev); } .pd { background: rgba(248,113,113,.16); color: var(--dan); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5pt; }
+  td, th { padding: 2.6mm 3mm; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: #cdd6e2; }
+  th { color: var(--muted); font-weight: 600; font-size: 11pt; text-transform: uppercase; letter-spacing: .08em; }
+  .num { font-family: Consolas, monospace; color: var(--accent); font-weight: 700; }
+  .flow { display: flex; gap: 5mm; align-items: stretch; margin-top: 4mm; }
+  .flow .step { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 3mm; padding: 5mm; }
+  .flow .step b { display: block; font-size: 16pt; margin-bottom: 2mm; } .flow .step span { font-size: 12.5pt; color: var(--muted); }
+  .flow .arrow { align-self: center; color: var(--accent); font-size: 20pt; }
+</style>
+</head>
+<body>
+
+<!-- 1. Titre -->
+<section class="slide" style="justify-content:center">
+  <div class="kicker">M111 · Introduction à la cybersécurité · Mini-projet P2</div>
+  <h1>Cartographie et services exposés<br><span style="color:var(--accent)">Nmap sur 127.0.0.1</span></h1>
+  <p style="font-size:17pt;max-width:230mm">Quels ports et services sont visibles sur une cible dont nous contrôlons l'accès ?</p>
+  <p style="margin-top:14mm;font-size:13pt;color:var(--muted)">Souhail Ziane · Maroua Laaouichi · Oumayma Khatim · Soufiane Ikene · Bassma Chaikhoukh<br>Encadrant : Prof. AGALIT Mohamed Amine · ENSIASD · décembre 2026</p>
+  <div class="foot"><span>Groupe P2</span><span>github.com/drewcanflyy/nmap-guardian</span></div>
+</section>
+
+<!-- 2. Cadrage -->
+<section class="slide">
+  <div class="kicker">01 · Cadrage</div>
+  <h2>Un périmètre volontairement étroit</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 class="a">Ce que nous avons testé</h3>
+      <ul>
+        <li>Cible unique : <code>127.0.0.1</code>, poste d'un membre</li>
+        <li>Windows 10 Pro 19045 · Nmap 7.993 · Python 3.13.9</li>
+        <li>Service de test : <code>python -m http.server 8000</code></li>
+        <li>TCP top 1000, puis 65 535 ports, et vérification NSE</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 class="r">Ce que nous n'avons pas fait</h3>
+      <ul>
+        <li>Aucun autre hôte, aucun réseau d'établissement</li>
+        <li>Aucune exploitation, aucun déni de service</li>
+        <li>Aucun changement automatique des services Windows ou du pare-feu</li>
+        <li>Principe : <b>un port ouvert est une observation, pas une vulnérabilité</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Cadrer → Collecter → Analyser → Prioriser → Recommander</span><span>2</span></div>
+</section>
+
+<!-- 3. Outil -->
+<section class="slide">
+  <div class="kicker">02 · Outillage</div>
+  <h2>Nmap Guardian : un tableau de bord Flask autour de Nmap</h2>
+  <div class="flow">
+    <div class="step"><b>Scanner</b><span>Nmap, 6 profils, sortie XML, cible fixée à 127.0.0.1</span></div><div class="arrow">→</div>
+    <div class="step"><b>Attribuer</b><span><code>Get-NetTCPConnection</code> : PID, processus, adresse d'écoute</span></div><div class="arrow">→</div>
+    <div class="step"><b>Classer</b><span><span class="g">Good</span> / <span class="r">Review</span> / <span class="d">Danger</span>, raison affichée, baseline</span></div><div class="arrow">→</div>
+    <div class="step"><b>Remédier</b><span>Commandes à copier, arrêt limité aux serveurs de test vérifiés</span></div><div class="arrow">→</div>
+    <div class="step"><b>Vérifier</b><span>Nouveau scan, ports ouverts / fermés depuis le précédent</span></div>
+  </div>
+  <p style="margin-top:10mm">Indice de priorité : <code>100 − 12 × Review − 35 × Danger</code>. Il sert à <b>ordonner</b> le travail. Il ne mesure pas une vulnérabilité.</p>
+  <div class="foot"><span>app.py · templates/ · static/</span><span>3</span></div>
+</section>
+
+<!-- 4. Résultat 1 : avant/après -->
+<section class="slide">
+  <div class="kicker">03 · Résultat 1 — Expérience avant / après</div>
+  <h2>Le service de test est détecté, arrêté, puis sa fermeture est vérifiée</h2>
+  <div class="grid2">
+    <div class="card"><pre><span class="m"># AVANT : 16:11 (serveur lancé)</span>
+135/tcp  open  msrpc
+445/tcp  open  microsoft-ds?
+1001/tcp open  tcpwrapped
+5357/tcp open  http   HTTPAPI 2.0
+<span class="r">8000/tcp open  http   SimpleHTTPServer 0.6
+                       (Python 3.13.9)</span>
+<span class="m">$ curl -sI 127.0.0.1:8000</span>  <span class="g">HTTP/1.0 200 OK</span></pre></div>
+    <div class="card"><pre><span class="m"># APRÈS : 16:12 (Stop-Process 12272)</span>
+135/tcp  open  msrpc
+445/tcp  open  microsoft-ds?
+1001/tcp open  tcpwrapped
+5357/tcp open  wsdapi?
+<span class="g">8000     → fermé</span>
+
+<span class="m">$ curl -sI 127.0.0.1:8000</span>  <span class="g">code 7 : refusé</span></pre></div>
+  </div>
+  <p style="margin-top:6mm">Trois preuves indépendantes : <b>Nmap</b>, <b>curl</b> et <b>la table TCP</b>. Le journal du serveur montre aussi les sondes <code>GET /</code> de Nmap.</p>
+  <div class="foot"><span>preuves/logs/01_* → 03_*</span><span>4</span></div>
+</section>
+
+<!-- 5. Dashboard avant/après -->
+<section class="slide">
+  <div class="kicker">03 · Résultat 1 — Vu par le tableau de bord</div>
+  <h2 style="margin-bottom:5mm">Indice <span class="d">29</span> → <span class="r">41</span> · « Newly closed : 8000 »</h2>
+  <div class="grid2" style="gap:8mm;flex:1;min-height:0;align-items:stretch">
+    <div class="shot"><img src="../preuves/captures/01_scan_avant_port8000.png" style="margin-top:-46%"></div>
+    <div class="shot"><img src="../preuves/captures/02_scan_apres_port8000_ferme.png" style="margin-top:-30%"></div>
+  </div>
+  <div class="foot"><span>Inspection bba51b82 (avant) · 99893293 (après)</span><span>5</span></div>
+</section>
+
+<!-- 6. Résultat 2 : top 1000 vs -p- -->
+<section class="slide">
+  <div class="kicker">04 · Résultat 2 — Couverture</div>
+  <h2>Le top 1000 ne montre qu'un quart de la surface</h2>
+  <div class="grid2">
+    <div>
+      <p>Le scan des <b>65 535 ports</b> trouve <b>22 ports ouverts</b>, contre 5 dans le top 1000.</p>
+      <p>Le croisement avec <code>Get-NetTCPConnection</code> sépare la surface en deux :</p>
+      <ul>
+        <li><span class="d">Toutes interfaces</span> (<code>0.0.0.0</code> / <code>::</code>) : 135, 445, 5040, 5357, 49664–49667, 62694, 62698</li>
+        <li><span class="g">Bouclage seul</span> : Discord, Apple, mDNS, WPS, Intel…</li>
+      </ul>
+    </div>
+    <div class="stats" style="grid-template-columns:1fr 1fr;margin:0;align-content:start">
+      <div class="stat"><div class="big a">5</div><span>ports ouverts, top 1000</span></div>
+      <div class="stat"><div class="big a">22</div><span>ports ouverts, 65 535 ports</span></div>
+      <div class="stat"><div class="big d">≈ 10</div><span>sur toutes les interfaces</span></div>
+      <div class="stat"><div class="big g">6,5 s</div><span>pour un scan <code>-p-</code> local</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>preuves/logs/04_nmap_tous_ports.txt · 01_ecoutes_avant.txt</span><span>6</span></div>
+</section>
+
+<!-- 7. Résultat 3 : SMB -->
+<section class="slide">
+  <div class="kicker">05 · Résultat 3 — Exposition prioritaire</div>
+  <h2>SMB (445) : signature activée mais <span class="d">non exigée</span></h2>
+  <div class="grid2">
+    <div class="card"><pre><span class="m">| smb2-security-mode:</span>
+<span class="m">|   3.1.1:</span>
+<span class="d">|_    Message signing enabled
+       but not required</span>
+<span class="m">smb-vuln-ms10-054:</span>  <span class="g">false</span>
+<span class="m">smb-vuln-ms10-061:</span>  <span class="r">could not negotiate</span>
+<span class="m">smb-vuln-ms17-010:</span>  <span class="g">aucune détection</span></pre></div>
+    <div>
+      <ul>
+        <li><b>Fait</b> : SMB écoute sur <code>::</code>, tenu par System (PID 4)</li>
+        <li><b>Risque</b> : relais NTLM et accès aux partages depuis le LAN</li>
+        <li><b>Criticité</b> : impact 4 × vraisemblance 2 = <span class="d">8</span>, le premier risque de la matrice</li>
+        <li><b>Action</b> : désactiver le partage s'il est inutile, sinon <code>RequireSecuritySignature $true</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Scan NSE da46a23c · 12/11/2026</span><span>7</span></div>
+</section>
+
+<!-- 8. Résultat 4 : alertes vs faits -->
+<section class="slide">
+  <div class="kicker">06 · Résultat 4 — Alerte ≠ vulnérabilité</div>
+  <h2>Trois CVE affichées, aucune applicable</h2>
+  <table>
+    <tr><th style="width:9%">Port</th><th style="width:24%">Étiquette</th><th>Notre vérification</th><th style="width:20%">Verdict</th></tr>
+    <tr><td class="num">135</td><td>CVE-2003-0352 (Blaster)</td><td>Corrigée depuis Windows XP SP2, poste en Windows 10 19045</td><td><span class="pill pr">non applicable</span></td></tr>
+    <tr><td class="num">445</td><td>CVE-2017-0144 (EternalBlue)</td><td>SMBv1 désactivé, pas de détection par <code>smb-vuln-ms17-010</code></td><td><span class="pill pr">non confirmée</span></td></tr>
+    <tr><td class="num">8000</td><td>CVE-2021-41773</td><td>Faille d'<b>Apache</b> 2.4.49 alors que le service est un serveur <b>Python</b> : l'étiquette vient du numéro de port</td><td><span class="pill pd">faux positif</span></td></tr>
+  </table>
+  <p style="margin-top:7mm">Nous ne retenons que ce qu'une vérification démontre. Correctif prévu dans l'outil : conditionner la CVE au produit détecté.</p>
+  <div class="foot"><span>Rapport § 7</span><span>8</span></div>
+</section>
+
+<!-- 9. Résultat 5 : garde-fou -->
+<section class="slide">
+  <div class="kicker">07 · Résultat 5 — La sécurité de l'outil</div>
+  <h2>L'outil refuse d'arrêter un processus qu'il ne peut pas identifier</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li>PID 12272 affiché « <span class="r">Unknown process</span> » : le nom du processus n'a pas pu être vérifié</li>
+        <li>L'arrêt automatique n'a donc <b>pas été proposé</b>, et l'arrêt a été fait à la main</li>
+        <li>Les ports 135/139/445/3389, le PID 4, svchost, lsass et le port 5000 sont toujours exclus</li>
+      </ul>
+    </div>
+    <div class="card"><pre><span class="a">NEVER RUN THESE</span>
+<span class="m" style="text-decoration:line-through">Stop-Process -Id 4</span>
+  <span class="m">→ processus Windows protégé</span>
+<span class="m" style="text-decoration:line-through">Stop-Process -Id 3232</span>
+  <span class="m">→ le tableau de bord lui-même</span></pre></div>
+  </div>
+  <div class="foot"><span>auto_stop_eligibility() · app.py</span><span>9</span></div>
+</section>
+
+<!-- 10. Risques & recommandations -->
+<section class="slide">
+  <div class="kicker">08 · Priorités</div>
+  <h2>Plan de réduction de la surface</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:34%">Risque</th><th style="width:8%">C</th><th>Action recommandée</th></tr>
+    <tr><td class="num">1</td><td>SMB exposé, signature facultative</td><td class="d">8</td><td>Désactiver le partage, ou exiger la signature. Vérifier que SMBv1 est désactivé</td></tr>
+    <tr><td class="num">2</td><td>Serveur de dev sur <code>0.0.0.0</code></td><td class="r">6</td><td>Toujours <code>--bind 127.0.0.1</code>, puis arrêter et rescanner (démontré)</td></tr>
+    <tr><td class="num">3</td><td>Découverte réseau (WSD 5357, CDP 5040)</td><td class="r">4</td><td>Désactiver sur le profil réseau Public</td></tr>
+    <tr><td class="num">4</td><td>RPC dynamiques exposés</td><td class="r">4</td><td>Mises à jour, profil de pare-feu correct</td></tr>
+    <tr><td class="num">5</td><td>Services locaux tiers</td><td class="g">2</td><td>Documenter dans la baseline, désinstaller ce qui ne sert pas</td></tr>
+  </table>
+  <div class="foot"><span>C = impact × vraisemblance (1–4)</span><span>10</span></div>
+</section>
+
+<!-- 11. Limites & conclusion -->
+<section class="slide">
+  <div class="kicker">09 · Limites et conclusion</div>
+  <h2>Ce qu'un scan de 127.0.0.1 peut et ne peut pas dire</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 class="r">Limites</h3>
+      <ul>
+        <li>Le bouclage contourne le pare-feu : on voit ce qui écoute, pas ce qui est joignable</li>
+        <li>UDP ambigu (<code>open|filtered</code>), versions parfois non identifiées</li>
+        <li>NSE ne couvre que des failles connues. L'absence de détection ne prouve pas l'absence de faille</li>
+        <li>Instantané : les ports dynamiques changent au redémarrage</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 class="g">À retenir</h3>
+      <ul>
+        <li>Cycle complet démontré : détecter, attribuer, arrêter, vérifier</li>
+        <li>Toujours croiser Nmap et l'adresse d'écoute</li>
+        <li>Toujours scanner les 65 535 ports</li>
+        <li><b>Une observation n'est pas un verdict</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Merci · place à la démonstration</span><span>11</span></div>
+</section>
+
+<!-- 12. Démo -->
+<section class="slide" style="justify-content:center">
+  <div class="kicker">Démonstration (10 min)</div>
+  <h2>Scénario live</h2>
+<pre style="font-size:15pt;line-height:1.7"><span class="m">1.</span> python app.py                                  <span class="m"># http://127.0.0.1:5000</span>
+<span class="m">2.</span> Scan localhost                                 <span class="m"># état de référence</span>
+<span class="m">3.</span> python -m http.server 8000 --bind 127.0.0.1    <span class="m"># on ouvre un service</span>
+<span class="m">4.</span> Rescan → <span class="r">8000 Review · Newly open</span>
+<span class="m">5.</span> Get-NetTCPConnection -LocalPort 8000           <span class="m"># qui écoute ?</span>
+<span class="m">6.</span> Ctrl+C / Stop test process + verify
+<span class="m">7.</span> Rescan → <span class="g">Newly closed : 8000</span></pre>
+  <div class="foot"><span>Questions</span><span>12</span></div>
+</section>
+
+</body>
+</html>

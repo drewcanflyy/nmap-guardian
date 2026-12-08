@@ -1,0 +1,30 @@
+# Nmap 7.993 scan initiated Tue Dec  8 16:14:00 2026 as: "C:\\Program Files (x86)\\Nmap\\nmap.exe" -p- -T4 -oN preuves/logs/04_nmap_tous_ports.txt -oX preuves/logs/04_nmap_tous_ports.xml 127.0.0.1
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.0011s latency).
+Not shown: 65512 closed tcp ports (reset)
+PORT      STATE    SERVICE
+135/tcp   open     msrpc
+137/tcp   filtered netbios-ns
+445/tcp   open     microsoft-ds
+1001/tcp  open     webpush
+4709/tcp  open     unknown
+5000/tcp  open     upnp
+5040/tcp  open     unknown
+5354/tcp  open     mdnsresponder
+5357/tcp  open     wsdapi
+6463/tcp  open     unknown
+27015/tcp open     unknown
+28385/tcp open     unknown
+28390/tcp open     unknown
+49350/tcp open     unknown
+49351/tcp open     unknown
+49664/tcp open     unknown
+49665/tcp open     unknown
+49666/tcp open     unknown
+49667/tcp open     unknown
+50911/tcp open     unknown
+50912/tcp open     unknown
+62694/tcp open     unknown
+62698/tcp open     unknown
+
+# Nmap done at Tue Dec  8 16:14:06 2026 -- 1 IP address (1 host up) scanned in 6.47 seconds

@@ -1,0 +1,3 @@
+# Etape 3 - requete HTTP apres remediation - 2026-12-08T16:12:26+01:00
+$ curl -sI --max-time 5 http://127.0.0.1:8000/
+code retour curl: 7 (7 = connexion refusee)

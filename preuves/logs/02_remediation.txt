@@ -1,0 +1,11 @@
+# Etape 2 - remediation : arret du serveur de test - 2026-12-08T16:12:20+01:00
+$ Get-NetTCPConnection -State Listen -LocalPort 8000
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+127.0.0.1         8000         12272
+
+
+
+$ Stop-Process -Id 12272
+Processus 12272 arrete.

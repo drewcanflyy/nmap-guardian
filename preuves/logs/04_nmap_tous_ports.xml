@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///C:/Program Files (x86)/Nmap/nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.993 scan initiated Tue Dec  8 16:14:00 2026 as: &quot;C:\\Program Files (x86)\\Nmap\\nmap.exe&quot; -p- -T4 -oN preuves/logs/04_nmap_tous_ports.txt -oX preuves/logs/04_nmap_tous_ports.xml 127.0.0.1 -->
+<nmaprun scanner="nmap" args="&quot;C:\\Program Files (x86)\\Nmap\\nmap.exe&quot; -p- -T4 -oN preuves/logs/04_nmap_tous_ports.txt -oX preuves/logs/04_nmap_tous_ports.xml 127.0.0.1" start="1796742840" startstr="Tue Dec  8 16:14:00 2026" version="7.993" xmloutputversion="1.05">
+<scaninfo type="syn" protocol="tcp" numservices="65535" services="1-65535"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1796742841" endtime="1796742846"><status state="up" reason="localhost-response" reason_ttl="0"/>
+<address addr="127.0.0.1" addrtype="ipv4"/>
+<hostnames>
+<hostname name="localhost" type="PTR"/>
+</hostnames>
+<ports><extraports state="closed" count="65512">
+<extrareasons reason="reset" count="65512" proto="tcp" ports="1-134,136,138-444,446-1000,1002-4708,4710-4999,5001-5039,5041-5353,5355-5356,5358-6462,6464-27014,27016-28384,28386-28389,28391-49349,49352-49663,49668-50910,50913-62693,62695-62697,62699-65535"/>
+</extraports>
+<port protocol="tcp" portid="135"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="msrpc" method="table" conf="3"/></port>
+<port protocol="tcp" portid="137"><state state="filtered" reason="no-response" reason_ttl="0"/><service name="netbios-ns" method="table" conf="3"/></port>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="microsoft-ds" method="table" conf="3"/></port>
+<port protocol="tcp" portid="1001"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="webpush" method="table" conf="3"/></port>
+<port protocol="tcp" portid="4709"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="5000"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="upnp" method="table" conf="3"/></port>
+<port protocol="tcp" portid="5040"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="5354"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="mdnsresponder" method="table" conf="3"/></port>
+<port protocol="tcp" portid="5357"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="wsdapi" method="table" conf="3"/></port>
+<port protocol="tcp" portid="6463"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="27015"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="28385"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="28390"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="49350"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="49351"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="49664"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="49665"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="49666"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="49667"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="50911"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="50912"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="62694"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+<port protocol="tcp" portid="62698"><state state="open" reason="syn-ack" reason_ttl="128"/></port>
+</ports>
+<times srtt="1084" rttvar="160" to="100000"/>
+</host>
+<runstats><finished time="1796742846" timestr="Tue Dec  8 16:14:06 2026" summary="Nmap done at Tue Dec  8 16:14:06 2026; 1 IP address (1 host up) scanned in 6.47 seconds" elapsed="6.47" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>
