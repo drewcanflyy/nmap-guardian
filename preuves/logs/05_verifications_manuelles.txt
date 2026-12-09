@@ -1,0 +1,41 @@
+# Verifications manuelles - 2026-12-09T23:58:53+01:00
+
+## V2 - Port 5000 (Nmap Guardian) : requete HTTP + ouverture dans le navigateur (capture 05_navigateur_port5000.png)
+$ curl -sI http://127.0.0.1:5000/
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.3 Python/3.13.9
+Date: Wed, 09 Dec 2026 22:58:54 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 10938
+Connection: close
+
+$ Get-NetTCPConnection -State Listen -LocalPort 5000
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+127.0.0.1         5000          5484
+
+## V3 - Port 445 (SMB) : configuration du serveur SMB
+$ Get-SmbServerConfiguration | Select EnableSMB1Protocol,EnableSMB2Protocol,RequireSecuritySignature,EnableSecuritySignature
+
+EnableSMB1Protocol       : False
+EnableSMB2Protocol       : True
+RequireSecuritySignature : False
+EnableSecuritySignature  : False
+
+$ Get-SmbShare | Select Name,Path,Description
+
+Name   Path       Description  
+----   ----       -----------  
+ADMIN$ C:\WINDOWS Remote Admin 
+C$     C:\        Default share
+IPC$              Remote IPC   
+Users  C:\Users                
+
+## V4 - Port 5357 (WSDAPI / HTTP.sys)
+$ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5357/
+code HTTP: 000
+$ Get-NetTCPConnection -State Listen -LocalPort 5357
+(aucune ligne : le port 5357 n'est plus en ecoute le 09/12 ; la decouverte reseau WSD n'etait pas active a ce moment)
+ 
+

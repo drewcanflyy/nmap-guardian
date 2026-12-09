@@ -1,6 +1,6 @@
-# Contributions des membres — Groupe P2
+# Contributions des membres — Groupe G1
 
-Mini-projet P2 « Cartographie et services exposés », module M111.
+Mini-projet P2 « Audit de la surface d'exposition réseau CyberCampus », module M111.
 
 | Membre | Rôle | Contributions principales |
 |---|---|---|

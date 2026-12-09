@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Rapport final — Mini-projet P2 — Cartographie et services exposés</title>
+<title>M111_G1_P2_Rapport — Audit de la surface d'exposition réseau CyberCampus</title>
 <style>
   @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
   :root { --ink:#1a2230; --muted:#5b6575; --line:#d9dee6; --primary:#1E3A5F; --accent:#2980B9;
@@ -14,7 +14,8 @@
   h2 { font-size: 15pt; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--accent); break-after: avoid; }
   h3 { font-size: 11.5pt; margin: 16px 0 6px; break-after: avoid; }
   p { margin: 0 0 8px; text-align: justify; }
-  section.chap { break-before: page; }
+  section.chap { break-before: auto; margin-top: 14px; }
+  section.chap.pb, section.annexes { break-before: page; }
   code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; }
   pre { font-family: Consolas, monospace; font-size: 8.4pt; background: #0f1722; color: #dbe4f0; padding: 9px 11px; border-radius: 5px; white-space: pre-wrap; word-break: break-all; margin: 6px 0 10px; break-inside: avoid; }
   table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 8.8pt; break-inside: auto; }
@@ -54,43 +55,43 @@
 <!-- ============================ PAGE DE GARDE ============================ -->
 <div class="cover">
   <div class="band">
-    <small>Module M111 — Introduction à la cybersécurité · ENSIASD</small>
-    <h1>Cartographie et services exposés</h1>
-    <div class="sub">Mini-projet P2 — Rapport technique final<br>Inventaire des ports et services visibles sur une cible contrôlée (127.0.0.1) avec Nmap</div>
+    <small>Module M111 — Introduction to Cybersecurity · ENSIASD Taroudant</small>
+    <h1>Audit de la surface d'exposition réseau CyberCampus</h1>
+    <div class="sub">Mini-projet P2 — Groupe G1 — Rapport technique final<br>Inventaire des ports et services d'une cible contrôlée (127.0.0.1) avec Nmap, mesure de protection et relevé avant/après</div>
   </div>
   <table class="meta">
-    <tr><td><b>Groupe</b></td><td>P2</td></tr>
+    <tr><td><b>Groupe</b></td><td>G1 — mission P2</td></tr>
     <tr><td><b>Membres</b></td><td>Souhail <span style="font-variant:small-caps">Ziane</span> · Maroua <span style="font-variant:small-caps">Laaouichi</span> · Oumayma <span style="font-variant:small-caps">Khatim</span> · Soufiane <span style="font-variant:small-caps">Ikene</span> · Bassma <span style="font-variant:small-caps">Chaikhoukh</span></td></tr>
     <tr><td><b>Encadrant</b></td><td>Prof. AGALIT Mohamed Amine</td></tr>
     <tr><td><b>Année</b></td><td>2026/2027 — remise décembre 2026</td></tr>
     <tr><td><b>Dépôt</b></td><td>github.com/drewcanflyy/nmap-guardian</td></tr>
   </table>
   <div class="box" style="margin-top:22px">
-    <p><b>Question du projet.</b> Quels ports et services sont visibles sur une cible dont nous contrôlons l'accès ? Nous avons lancé un service web sur localhost, scanné 127.0.0.1 avec Nmap, relevé les ports, arrêté le service puis comparé les deux états.</p>
+    <p><b>Défi de la mission.</b> Quels services sont réellement accessibles, et comment vérifier qu'une protection les rend moins exposés ?</p><p>Nous avons démarré un service web volontairement local, inventorié les ports de 127.0.0.1 avec Nmap, vérifié manuellement les résultats, puis appliqué une mesure simple (arrêt du service) et comparé les relevés avant et après.</p>
   </div>
   <div class="foot">Toutes les mesures ont été réalisées uniquement sur 127.0.0.1, sur une machine personnelle appartenant à un membre du groupe. Aucun réseau d'établissement ni aucun système tiers n'a été scanné.</div>
 </div>
 
 <!-- ============================ SOMMAIRE ============================ -->
-<section class="chap toc">
+<section class="chap toc pb">
   <h2>Sommaire</h2>
   <ol>
     <li>Résumé</li>
-    <li>Contexte, périmètre et hypothèses</li>
+    <li>Contexte, topologie, périmètre et hypothèses</li>
     <li>Environnement et outillage</li>
     <li>Méthodologie</li>
     <li>Expérience avant / après : service web de test sur le port 8000</li>
-    <li>Inventaire des services exposés</li>
+    <li>Inventaire port-service-preuve et vérifications manuelles</li>
     <li>Vérifications NSE et corrélation CVE : faits et hypothèses</li>
     <li>Analyse des risques et priorisation</li>
     <li>Recommandations et actions de réduction</li>
     <li>Limites du test</li>
-    <li>Conclusion</li>
+    <li>Conclusion et références</li>
   </ol>
   <p style="margin-top:6px"><b>Annexes :</b> A. Index des preuves · B. Commandes de reproduction · C. Historique des scans · D. Contributions des membres</p>
 
   <h2 style="margin-top:22px">1. Résumé</h2>
-  <p>Ce rapport répond à la mission P2 : inventorier les services accessibles d'une machine de test, ici le poste local, en ciblant exclusivement l'adresse de bouclage <code>127.0.0.1</code>. Nous avons utilisé Nmap 7.993 directement en ligne de commande, et à travers <b>Nmap Guardian</b>, un tableau de bord Flask développé par le groupe. Il pilote Nmap, analyse sa sortie XML, classe chaque port et propose des actions de réduction.</p>
+  <p>Ce rapport répond à la mission P2 du groupe G1 : déterminer quels services sont réellement accessibles sur une machine de test, et vérifier qu'une mesure de protection réduit leur exposition. La cible est exclusivement l'adresse de bouclage <code>127.0.0.1</code>. Nous avons utilisé Nmap 7.993 directement en ligne de commande, et à travers <b>Nmap Guardian</b>, un tableau de bord Flask développé par le groupe. Il pilote Nmap, analyse sa sortie XML, classe chaque port et propose des actions de réduction.</p>
   <div class="kpis">
     <div class="kpi"><b>5 → 6 → 5</b><span>ports ouverts (top 1000 TCP) : état initial, service lancé, service arrêté</span></div>
     <div class="kpi"><b>22</b><span>ports TCP ouverts sur les 65 535 (scan complet <code>-p-</code>)</span></div>
@@ -100,7 +101,7 @@
   <p><b>Résultats principaux.</b></p>
   <ol>
     <li><b>L'expérience avant/après est concluante.</b> Le serveur <code>python -m http.server 8000</code> est détecté par Nmap (<i>SimpleHTTPServer 0.6, Python 3.13.9</i>). Il répond <code>HTTP 200</code>. Après son arrêt, le port 8000 disparaît du scan, la connexion est refusée et le tableau de bord le liste dans « Newly closed ».</li>
-    <li><b>SMB (445/tcp) est le point le plus important.</b> Le partage de fichiers Windows écoute sur toutes les interfaces IPv6 (<code>::</code>). La signature SMB est <i>activée mais non exigée</i>. Aucune vulnérabilité n'a été confirmée, mais c'est l'exposition au plus fort impact potentiel.</li>
+    <li><b>SMB (445/tcp) est le point le plus important.</b> Le partage de fichiers Windows écoute sur toutes les interfaces IPv6 (<code>::</code>). La signature SMB n'est <i>pas exigée</i> (confirmé par NSE et par la configuration du serveur), et un partage non standard <code>Users</code> pointe vers <code>C:\Users</code>. Aucune vulnérabilité n'a été confirmée, mais c'est l'exposition au plus fort impact potentiel.</li>
     <li><b>Le top 1000 ne montre qu'une partie de la surface.</b> Le scan complet révèle 22 ports ouverts, dont des ports RPC dynamiques (496xx) et des services tiers (Discord, Apple Mobile Device, mDNS, etc.).</li>
     <li><b>Une alerte CVE n'est pas une vulnérabilité.</b> Les corrélations CVE de l'outil reposent en partie sur le numéro de port. Nous avons identifié un faux positif manifeste (CVE-2021-41773, une faille d'Apache, attribuée au serveur Python du port 8000) et nous le documentons comme limite.</li>
     <li><b>La sécurité de l'outil lui-même a été vérifiée.</b> L'arrêt automatique a été <i>refusé</i> parce que le propriétaire du processus n'avait pas pu être vérifié. Le garde-fou a fonctionné comme prévu.</li>
@@ -111,9 +112,66 @@
 <section class="chap">
   <h2>2. Contexte, périmètre et hypothèses</h2>
   <h3>2.1 Situation</h3>
-  <p>L'établissement fictif <b>CyberCampus</b> souhaite inventorier les services accessibles de sa machine de test, sans toucher au réseau de l'établissement. La mission P2 demande de lancer un service web sur localhost, d'utiliser Nmap sur 127.0.0.1, de relever les ports, puis d'arrêter le service et de comparer. Les livrables attendus sont un inventaire des services, des captures avant/après et une analyse des risques avec des actions de réduction.</p>
+  <p>L'établissement fictif <b>CyberCampus</b> souhaite inventorier les services accessibles de sa machine de test, sans toucher au réseau de l'établissement. La fiche de mission P2 (groupe G1) demande : (1) représenter la topologie du laboratoire et préciser le périmètre ; (2) inventorier les ports et services avec commandes et dates ; (3) vérifier manuellement au moins deux résultats ; (4) identifier trois risques plausibles en séparant « port ouvert » et « vulnérabilité confirmée » ; (5) appliquer une mesure simple et faire un relevé avant/après. <b>Critère de réussite : démontrer qu'un résultat de scan change après une modification de configuration.</b></p>
+  <table>
+    <tr><th style="width:46%">Exigence de la fiche</th><th>Où dans ce rapport</th></tr>
+    <tr><td>Topologie et autorisation / périmètre</td><td>§ 2.2 (figure 1) et § 2.3</td></tr>
+    <tr><td>Inventaire avec commandes et dates</td><td>§ 4.1, § 6, annexe B</td></tr>
+    <tr><td>Vérification manuelle d'au moins deux résultats</td><td>§ 6.3 (quatre vérifications)</td></tr>
+    <tr><td>Tableau port-service-preuve-interprétation</td><td>§ 6.1</td></tr>
+    <tr><td>Trois risques contextualisés</td><td>§ 8 (encadré « trois risques retenus »)</td></tr>
+    <tr><td>Mesure simple, capture et comparaison avant/après</td><td>§ 5</td></tr>
+  </table>
 
-  <h3>2.2 Périmètre autorisé</h3>
+  <h3>2.2 Topologie du laboratoire</h3>
+  <figure>
+  <svg viewBox="0 0 720 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif" font-size="11">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2980B9"/></marker></defs>
+    <rect x="8" y="8" width="478" height="284" rx="10" fill="#F4F6F9" stroke="#1E3A5F" stroke-width="1.5"/>
+    <text x="22" y="30" font-weight="700" fill="#1E3A5F" font-size="13">Poste de test du groupe G1 — Windows 10 Pro 19045</text>
+    <text x="22" y="46" fill="#5b6575">Machine personnelle d'un membre, sous le contrôle du groupe</text>
+    <rect x="22" y="60" width="150" height="70" rx="6" fill="#fff" stroke="#2980B9"/>
+    <text x="34" y="80" font-weight="700" fill="#1E3A5F">Scanner</text>
+    <text x="34" y="97">Nmap 7.993 (Npcap)</text>
+    <text x="34" y="113">Nmap Guardian :5000</text>
+    <line x1="172" y1="95" x2="226" y2="95" stroke="#2980B9" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="176" y="88" fill="#2980B9" font-size="10">scan</text>
+    <rect x="228" y="60" width="244" height="110" rx="6" fill="#fff" stroke="#15803D" stroke-width="1.5"/>
+    <text x="240" y="80" font-weight="700" fill="#15803D">Interface de bouclage 127.0.0.1 — CIBLE</text>
+    <text x="240" y="98">• 8000 : serveur de test python (--bind 127.0.0.1)</text>
+    <text x="240" y="114">• 5000 : Nmap Guardian (Flask)</text>
+    <text x="240" y="130">• 1001, 4709, 5354, 6463, 27015… : locaux</text>
+    <text x="240" y="150" fill="#15803D" font-size="10">Joignable uniquement depuis la machine</text>
+    <rect x="228" y="182" width="244" height="96" rx="6" fill="#fff" stroke="#B45309" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="240" y="202" font-weight="700" fill="#B45309">Interface privée Wi-Fi (0.0.0.0 / ::)</text>
+    <text x="240" y="220">• 135, 445, 5040, 5357, 49664–49667,</text>
+    <text x="240" y="236">  62694, 62698 : écoute sur toutes les interfaces</text>
+    <text x="240" y="256" fill="#B45309" font-size="10">Vue via 127.0.0.1 + Get-NetTCPConnection,</text>
+    <text x="240" y="269" fill="#B45309" font-size="10">non scannée depuis le réseau</text>
+    <rect x="22" y="182" width="150" height="96" rx="6" fill="#fff" stroke="#1E3A5F"/>
+    <text x="34" y="202" font-weight="700" fill="#1E3A5F">Pare-feu Windows</text>
+    <text x="34" y="220">Activé (3 profils)</text>
+    <text x="34" y="236">Profil actif : Public</text>
+    <text x="34" y="252">Entrant : bloqué</text>
+    <text x="34" y="268">par défaut</text>
+    <line x1="486" y1="230" x2="548" y2="230" stroke="#B45309" stroke-width="2" stroke-dasharray="5 3"/>
+    <rect x="550" y="196" width="160" height="68" rx="6" fill="#fff" stroke="#B45309" stroke-dasharray="5 3"/>
+    <text x="562" y="216" font-weight="700" fill="#B45309">Réseau privé (routeur)</text>
+    <text x="562" y="234">Hors périmètre de scan</text>
+    <text x="562" y="250" font-size="10" fill="#5b6575">(défi avancé facultatif)</text>
+    <rect x="550" y="40" width="160" height="92" rx="6" fill="#FEE2E2" stroke="#B91C1C"/>
+    <text x="562" y="60" font-weight="700" fill="#B91C1C">INTERDIT</text>
+    <text x="562" y="78">Réseau de l'établissement</text>
+    <text x="562" y="94">Autres hôtes, Internet</text>
+    <text x="562" y="110">Cibles publiques</text>
+    <line x1="630" y1="132" x2="630" y2="196" stroke="#B91C1C" stroke-width="1.5"/>
+    <text x="636" y="168" fill="#B91C1C" font-weight="700">✕</text>
+  </svg>
+  <figcaption>Figure 1 — Topologie du laboratoire. Seule l'interface de bouclage (vert) est scannée. L'interface privée (orange) est observée depuis l'hôte via la table des connexions, sans scan réseau.</figcaption>
+  </figure>
+
+  <h3>2.3 Périmètre autorisé</h3>
+  <p><b>Adresses autorisées (déclarées par écrit avant les tests) :</b> <code>127.0.0.1</code> et <code>::1</code>, sur le poste de test du groupe. Toute autre adresse est interdite.</p>
   <table>
     <tr><th style="width:28%">Élément</th><th>Décision</th></tr>
     <tr><td>Cible</td><td><code>127.0.0.1</code> uniquement (adresse de bouclage). La cible est codée en dur dans Nmap Guardian et ne peut pas être modifiée depuis l'interface.</td></tr>
@@ -123,14 +181,14 @@
     <tr><td>Actions de remédiation</td><td>Arrêt d'un serveur de test lancé par nous-mêmes. Aucune modification des services Windows ni du pare-feu n'a été appliquée automatiquement.</td></tr>
   </table>
 
-  <h3>2.3 Hypothèses de travail</h3>
+  <h3>2.4 Hypothèses de travail</h3>
   <ul>
     <li><b>H1.</b> Un scan de 127.0.0.1 montre ce qui <i>écoute</i> sur la machine. Il ne montre pas ce qui est <i>joignable depuis le réseau</i> : cela dépend de l'adresse d'écoute (<code>127.0.0.1</code> ou <code>0.0.0.0</code>/<code>::</code>) et du pare-feu Windows. Nous complétons donc Nmap par <code>Get-NetTCPConnection</code>, qui donne l'adresse d'écoute et le processus propriétaire.</li>
     <li><b>H2.</b> Un port ouvert est une <i>observation</i>, pas une vulnérabilité. Une vulnérabilité n'est retenue comme « confirmée » que si une vérification spécifique (script NSE, version vulnérable prouvée) le démontre.</li>
     <li><b>H3.</b> Le poste est un poste de travail Windows à jour. Les services système (RPC, SMB, WSD) sont attendus mais doivent être justifiés.</li>
   </ul>
 
-  <h3>2.4 Règles du laboratoire respectées</h3>
+  <h3>2.5 Règles du laboratoire respectées</h3>
   <p>Outils 100 % gratuits (Nmap, Python, Flask, navigateur). Tests strictement locaux. Aucune donnée personnelle réelle : le serveur de test ne servait que le dossier de journaux du projet. Aucun achat ni service cloud payant.</p>
 </section>
 
@@ -180,7 +238,7 @@
   <h2>4. Méthodologie</h2>
   <p>Nous avons suivi la démarche commune aux mini-projets : <b>cadrer → collecter → analyser → prioriser → recommander</b>. Dans l'analyse, chaque constat sépare l'<b>observation</b> (ce que l'outil montre), l'<b>interprétation</b> (ce que cela signifie) et la <b>limite</b> (ce que l'on ne peut pas conclure).</p>
 
-  <h3>4.1 Protocole expérimental (8 décembre 2026)</h3>
+  <h3>4.1 Protocole expérimental (8 et 9 décembre 2026)</h3>
   <table>
     <tr><th style="width:8%">Étape</th><th style="width:16%">Heure</th><th>Action</th><th style="width:30%">Preuve produite</th></tr>
     <tr><td>0</td><td>16:10</td><td>État initial : relevé des ports en écoute et scan Nmap, sans service de test</td><td><code>00_ecoutes_initial.txt</code>, <code>00_nmap_initial.txt/.xml</code></td></tr>
@@ -193,6 +251,7 @@
     <tr><td>3</td><td>16:12:26</td><td>Scan Nmap « après » en ligne de commande</td><td><code>03_nmap_apres.txt/.xml</code></td></tr>
     <tr><td>3</td><td>16:12:58</td><td>Scan « après » depuis Nmap Guardian (inspection <code>99893293</code>)</td><td><code>captures/02_scan_apres_port8000_ferme.png</code></td></tr>
     <tr><td>4</td><td>16:14</td><td>Scan complet des 65 535 ports TCP (<code>-p-</code>)</td><td><code>04_nmap_tous_ports.txt/.xml</code></td></tr>
+    <tr><td>5</td><td>09/12 23:58</td><td>Vérifications manuelles : navigateur (5000), configuration SMB et partages (445), état de 5357</td><td><code>05_verifications_manuelles.txt</code>, <code>captures/05_navigateur_port5000.png</code></td></tr>
   </table>
   <p class="small">Les journaux se trouvent dans <code>preuves/logs/</code> et les captures dans <code>preuves/captures/</code>. Les scans antérieurs (10 et 12 novembre, dont la vérification NSE) sont exportés dans <code>preuves/historique/</code>.</p>
 
@@ -260,7 +319,7 @@ $ Get-NetTCPConnection -LocalPort 8000
   <h3>5.3 Vue du tableau de bord : avant</h3>
   <figure>
     <div class="crop" style="height:100mm"><img src="../preuves/captures/01_scan_avant_port8000.png" alt="Scan avant" style="margin-top:-30mm"></div>
-    <figcaption>Figure 1 — Inspection <code>bba51b82</code> (16:11:50). Six services en écoute, port 8000 classé <i>Review → Close after test</i>, « Newly open : 5357, 8000 », indice 29/100.</figcaption>
+    <figcaption>Figure 2 — Inspection <code>bba51b82</code> (16:11:50). Six services en écoute, port 8000 classé <i>Review → Close after test</i>, « Newly open : 5357, 8000 », indice 29/100.</figcaption>
   </figure>
 </section>
 
@@ -268,7 +327,7 @@ $ Get-NetTCPConnection -LocalPort 8000
   <h3 style="margin-top:0">5.4 Vue du tableau de bord : après</h3>
   <figure>
     <div class="crop" style="height:100mm"><img src="../preuves/captures/02_scan_apres_port8000_ferme.png" alt="Scan après" style="margin-top:-30mm"></div>
-    <figcaption>Figure 2 — Inspection <code>99893293</code> (16:12:58). Cinq services, « Newly closed : 8000 », indice remonté à 41/100.</figcaption>
+    <figcaption>Figure 3 — Inspection <code>99893293</code> (16:12:58). Cinq services, « Newly closed : 8000 », indice remonté à 41/100.</figcaption>
   </figure>
 
   <h3>5.5 Analyse du résultat</h3>
@@ -287,16 +346,16 @@ $ Get-NetTCPConnection -LocalPort 8000
 
 <!-- ============================ 6. INVENTAIRE ============================ -->
 <section class="chap">
-  <h2>6. Inventaire des services exposés</h2>
-  <h3>6.1 Services du top 1000 TCP (état après remédiation)</h3>
+  <h2>6. Inventaire port-service-preuve et vérifications manuelles</h2>
+  <h3>6.1 Tableau port-service-preuve-interprétation (top 1000 TCP)</h3>
   <table>
-    <tr><th>Port</th><th>Service (Nmap)</th><th>Processus / service Windows</th><th>Écoute</th><th>Statut</th><th>Interprétation</th></tr>
-    <tr><td>135</td><td>msrpc, Microsoft Windows RPC</td><td>svchost (PID 636), RpcEptMapper, RpcSs</td><td><code>0.0.0.0</code>, <code>::</code></td><td><span class="pill good">Good</span></td><td>Mappeur de points de terminaison RPC, indispensable à Windows. Approuvé dans la baseline.</td></tr>
-    <tr><td>445</td><td>microsoft-ds (SMB)</td><td>System (PID 4)</td><td><code>::</code></td><td><span class="pill dan">Danger</span></td><td>Partage de fichiers et d'imprimantes. SMB 3.1.1, signature activée mais <b>non exigée</b>.</td></tr>
-    <tr><td>1001</td><td>tcpwrapped (« webpush » en <code>-p-</code>)</td><td>System (PID 4)</td><td><code>127.0.0.1</code></td><td><span class="pill rev">Review</span></td><td>Service non identifié (la connexion est acceptée puis fermée). Lié au bouclage seulement.</td></tr>
-    <tr><td>5000</td><td>http, Werkzeug 3.1.3 / Python 3.13.9</td><td>python (Nmap Guardian)</td><td><code>127.0.0.1</code></td><td><span class="pill good">Good</span></td><td>Notre tableau de bord. Présent uniquement pendant son exécution.</td></tr>
-    <tr><td>5357</td><td>http, Microsoft HTTPAPI 2.0 (WSDAPI)</td><td>System (PID 4), HTTP.sys</td><td><code>::</code></td><td><span class="pill rev">Review</span></td><td>Web Services for Devices (découverte réseau d'imprimantes et de périphériques).</td></tr>
-    <tr><td>8000</td><td>http, SimpleHTTPServer 0.6</td><td>python (PID 12272)</td><td><code>127.0.0.1</code></td><td>fermé</td><td>Serveur de test de l'expérience, arrêté à l'étape 2.</td></tr>
+    <tr><th style="width:6%">Port</th><th style="width:17%">Service (Nmap)</th><th style="width:15%">Processus / écoute</th><th style="width:9%">Statut</th><th style="width:24%">Preuve</th><th>Interprétation</th></tr>
+    <tr><td>135</td><td>msrpc, Microsoft Windows RPC</td><td>svchost (PID 636) · <code>0.0.0.0</code>, <code>::</code></td><td><span class="pill good">Good</span></td><td><code>01_nmap_avant.txt</code>, <code>01_ecoutes_avant.txt</code></td><td>Mappeur RPC indispensable à Windows. Approuvé dans la baseline. Port ouvert, pas de vulnérabilité confirmée.</td></tr>
+    <tr><td>445</td><td>microsoft-ds (SMB 3.1.1)</td><td>System (PID 4) · <code>::</code></td><td><span class="pill dan">Danger</span></td><td><code>historique/…verify_da46a23c.xml</code> (NSE), <code>05_verifications_manuelles.txt</code> (V3)</td><td>Partage de fichiers. Signature non exigée, partage <code>Users</code> → <code>C:\Users</code>. Exposition sensible, pas de vulnérabilité confirmée.</td></tr>
+    <tr><td>1001</td><td>tcpwrapped</td><td>System (PID 4) · <code>127.0.0.1</code></td><td><span class="pill rev">Review</span></td><td><code>01_nmap_avant.txt</code>, <code>01_ecoutes_avant.txt</code></td><td>Service non identifié (connexion acceptée puis fermée). Local seulement.</td></tr>
+    <tr><td>5000</td><td>http, Werkzeug 3.1.3 / Python 3.13.9</td><td>python · <code>127.0.0.1</code></td><td><span class="pill good">Good</span></td><td><code>03_nmap_apres.txt</code>, <code>captures/05_navigateur_port5000.png</code> (V2)</td><td>Notre tableau de bord, présent uniquement pendant son exécution.</td></tr>
+    <tr><td>5357</td><td>http, Microsoft HTTPAPI 2.0 (WSDAPI)</td><td>System (PID 4) · <code>::</code></td><td><span class="pill rev">Review</span></td><td><code>01_nmap_avant.txt</code>, <code>05_verifications_manuelles.txt</code> (V4)</td><td>Découverte de périphériques (WSD). Intermittent : absent le 09/12.</td></tr>
+    <tr><td>8000</td><td>http, SimpleHTTPServer 0.6</td><td>python (PID 12272) · <code>127.0.0.1</code></td><td>fermé</td><td><code>01_curl_avant.txt</code>, <code>03_nmap_apres.txt</code>, <code>03_curl_apres.txt</code> (V1)</td><td>Serveur de test de l'expérience, arrêté à l'étape 2.</td></tr>
   </table>
 
   <h3>6.2 Surface complète (65 535 ports TCP)</h3>
@@ -317,6 +376,19 @@ $ Get-NetTCPConnection -LocalPort 8000
   <div class="box">
     <p><b>Constat clé.</b> L'adresse d'écoute sépare la surface en deux. Ce qui est lié à <code>127.0.0.1</code> n'est joignable que depuis la machine elle-même. Ce qui est lié à <code>0.0.0.0</code> ou <code>::</code> (135, 445, 5040, 5357, 49664–49667, 62694, 62698) est potentiellement joignable depuis le réseau. Seul le pare-feu Windows le filtre alors. Le scan de 127.0.0.1 voit les deux de la même façon. <b>C'est la principale limite d'interprétation de la mission, et la raison pour laquelle nous avons croisé les sources.</b></p>
   </div>
+<h3>6.3 Vérifications manuelles des résultats</h3>
+  <p>La fiche demande de vérifier manuellement au moins deux résultats du scan, par exemple avec le navigateur et la configuration du serveur. Nous en avons vérifié quatre, sans passer par Nmap (journal : <code>preuves/logs/05_verifications_manuelles.txt</code>).</p>
+  <table>
+    <tr><th style="width:6%">ID</th><th style="width:16%">Résultat Nmap</th><th style="width:30%">Vérification manuelle</th><th style="width:22%">Observation</th><th>Conclusion</th></tr>
+    <tr><td>V1</td><td>8000/tcp open, SimpleHTTPServer 0.6</td><td><code>curl -sI http://127.0.0.1:8000/</code> + commande de lancement (<code>--bind 127.0.0.1</code>) + <code>Get-NetTCPConnection</code></td><td><code>HTTP/1.0 200 OK</code>, <code>Server: SimpleHTTP/0.6 Python/3.13.9</code>, écoute <code>127.0.0.1</code>, PID 12272</td><td><b>Confirmé.</b> Service et version identiques. La configuration confirme l'écoute locale seulement.</td></tr>
+    <tr><td>V2</td><td>5000/tcp open, Werkzeug 3.1.3</td><td>Ouverture de <code>http://127.0.0.1:5000</code> dans le <b>navigateur</b> + <code>curl -sI</code></td><td>Page Nmap Guardian affichée (figure 4), en-tête <code>Werkzeug/3.1.3 Python/3.13.9</code></td><td><b>Confirmé.</b> Service, logiciel et version identiques.</td></tr>
+    <tr><td>V3</td><td>445/tcp : « signing enabled but not required »</td><td>Configuration du serveur SMB : <code>Get-SmbServerConfiguration</code> et <code>Get-SmbShare</code></td><td><code>RequireSecuritySignature : False</code>, <code>EnableSMB1Protocol : False</code>, partages <code>ADMIN$</code>, <code>C$</code>, <code>IPC$</code>, <b><code>Users</code> → <code>C:\Users</code></b></td><td><b>Confirmé.</b> La signature n'est pas exigée et SMBv1 est désactivé (cohérent avec l'absence de détection MS17-010). <b>Nouveau constat :</b> un partage non standard expose les profils utilisateurs.</td></tr>
+    <tr><td>V4</td><td>5357/tcp open (08/12)</td><td><code>curl</code> + <code>Get-NetTCPConnection -LocalPort 5357</code> (09/12)</td><td>Aucune réponse, plus aucun processus en écoute</td><td><b>Résultat changeant.</b> Le service WSD dépend de l'état de la découverte réseau. Un scan reste un instantané.</td></tr>
+  </table>
+  <figure>
+    <div class="crop" style="height:62mm"><img src="../preuves/captures/05_navigateur_port5000.png" alt="Port 5000 dans le navigateur"></div>
+    <figcaption>Figure 4 — Vérification V2 : le service détecté sur 5000/tcp s'ouvre dans le navigateur (09/12/2026).</figcaption>
+  </figure>
 </section>
 
 <!-- ============================ 7. NSE / CVE ============================ -->
@@ -351,13 +423,22 @@ $ Get-NetTCPConnection -LocalPort 8000
   <p>Échelles utilisées : <b>impact</b> de 1 (négligeable) à 4 (critique) et <b>vraisemblance</b> de 1 (improbable) à 4 (très probable). La vraisemblance tient compte de l'adresse d'écoute, du pare-feu (profil réseau privé/public) et de l'existence d'une faiblesse démontrée. <b>Criticité = impact × vraisemblance.</b></p>
   <table>
     <tr><th style="width:5%">ID</th><th style="width:26%">Scénario</th><th style="width:21%">Actif / port</th><th style="width:7%">I</th><th style="width:7%">V</th><th style="width:8%">C</th><th>Justification</th></tr>
-    <tr><td>R1</td><td>Accès non autorisé à des partages ou relais NTLM via SMB depuis le LAN</td><td>Données du poste / 445 sur <code>::</code></td><td>4</td><td>2</td><td><span class="pill dan">8</span></td><td>Impact élevé (fichiers, identifiants). Vraisemblance modérée : signature non exigée (fait), mais pas de faille confirmée et le pare-feu filtre selon le profil.</td></tr>
+    <tr><td>R1</td><td>Accès non autorisé à des partages ou relais NTLM via SMB depuis le LAN</td><td>Données du poste / 445 sur <code>::</code></td><td>4</td><td>2</td><td><span class="pill dan">8</span></td><td>Impact élevé : le partage <code>Users</code> donne accès à <code>C:\Users</code> à tout compte autorisé, et la signature non exigée permet le relais NTLM (faits, V3). Vraisemblance modérée : pas de faille confirmée et le pare-feu (profil Public) bloque l'entrant.</td></tr>
     <tr><td>R2</td><td>Exposition d'un serveur de développement à tout le LAN (lancé sans <code>--bind</code>)</td><td>Fichiers du dossier courant / 8000</td><td>3</td><td>2</td><td><span class="pill rev">6</span></td><td>Pratique courante des étudiants. Listing de répertoire sans authentification. Atténué ici par <code>--bind 127.0.0.1</code>, puis supprimé par l'arrêt.</td></tr>
     <tr><td>R3</td><td>Exploitation de services RPC exposés (énumération, faille future)</td><td>OS / 135, 49664–49667, 62694, 62698</td><td>4</td><td>1</td><td><span class="pill rev">4</span></td><td>Services système nécessaires et à jour. Exposés sur toutes les interfaces, mais l'accès distant nécessite en général une authentification.</td></tr>
     <tr><td>R4</td><td>Découverte et fuite d'informations par WSD / CDP</td><td>5357, 5040</td><td>2</td><td>2</td><td><span class="pill rev">4</span></td><td>Révèle le nom et le type de la machine sur le réseau. Utile pour un attaquant en reconnaissance.</td></tr>
     <tr><td>R5</td><td>Abus d'un service local tiers par un processus malveillant déjà présent</td><td>6463, 27015, 4709, 50911…</td><td>2</td><td>1</td><td><span class="pill good">2</span></td><td>Liés à 127.0.0.1 : inaccessibles depuis le réseau. Le risque suppose une compromission préalable.</td></tr>
     <tr><td>R6</td><td>Service non identifié non maîtrisé</td><td>1001 (System, PID 4)</td><td>2</td><td>1</td><td><span class="pill good">2</span></td><td>Lié au bouclage. À identifier pour compléter l'inventaire.</td></tr>
   </table>
+
+  <div class="box">
+    <p><b>Les trois risques retenus (exigence de la fiche), chacun séparant le port ouvert de la vulnérabilité :</b></p>
+    <ul>
+      <li><b>Absence de contrôle — R1 (SMB 445).</b> <i>Port ouvert</i> : oui. <i>Vulnérabilité confirmée</i> : non. <i>Faiblesse de configuration prouvée</i> : signature non exigée et partage <code>Users</code> sur <code>C:\Users</code>.</li>
+      <li><b>Exposition excessive — R2 (serveur de développement 8000).</b> <i>Port ouvert</i> : oui pendant le test. <i>Vulnérabilité confirmée</i> : non, mais le listing de répertoire est accessible sans authentification (V1). Lancé sans <code>--bind</code>, il aurait été exposé à tout le réseau. Traité par la mesure du § 5.</li>
+      <li><b>Service inutile — R4 (découverte réseau WSD 5357 / CDP 5040).</b> <i>Port ouvert</i> : oui (intermittent). <i>Vulnérabilité confirmée</i> : non. Utile seulement si le poste partage des périphériques, ce qui n'est pas le cas d'un poste de test.</li>
+    </ul>
+  </div>
 
   <h3>8.1 Matrice de criticité</h3>
   <table style="width:70%; margin-left:auto; margin-right:auto; text-align:center">
@@ -385,7 +466,8 @@ $ Get-NetTCPConnection -LocalPort 8000
     <tr><th style="width:6%">Prio.</th><th style="width:22%">Action</th><th style="width:44%">Commande / procédure (Windows)</th><th>Vérification</th></tr>
     <tr><td>1</td><td>Si le partage n'est pas utilisé : désactiver « Partage de fichiers et d'imprimantes »</td><td><code>Set-NetFirewallRule -DisplayGroup "Partage de fichiers et d'imprimantes" -Enabled False</code> (ou Paramètres &gt; Réseau &gt; Options de partage)</td><td>Scan depuis un autre poste autorisé : 445 filtré</td></tr>
     <tr><td>1</td><td>Si SMB est nécessaire : exiger la signature</td><td><code>Set-SmbServerConfiguration -RequireSecuritySignature $true</code> (administrateur)</td><td><code>smb2-security-mode</code> : « required »</td></tr>
-    <tr><td>1</td><td>Confirmer que SMBv1 est désactivé</td><td><code>Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol</code></td><td>État « Disabled »</td></tr>
+    <tr><td>1</td><td>Supprimer le partage <code>Users</code> s'il n'est pas utilisé</td><td><code>Remove-SmbShare -Name Users</code> (administrateur)</td><td><code>Get-SmbShare</code> : partage absent</td></tr>
+    <tr><td>1</td><td>Garder SMBv1 désactivé (déjà le cas, V3)</td><td><code>Get-SmbServerConfiguration | Select EnableSMB1Protocol</code></td><td>Valeur <code>False</code></td></tr>
     <tr><td>2</td><td>Toujours lier les serveurs de test au bouclage, puis les arrêter</td><td><code>python -m http.server 8000 --bind 127.0.0.1</code>, puis Ctrl+C ou <code>Stop-Process -Id &lt;PID&gt;</code></td><td>Nouveau scan : port dans « Newly closed »</td></tr>
     <tr><td>3</td><td>Désactiver la découverte réseau sur les profils publics</td><td>Paramètres &gt; Réseau &gt; profil <i>Public</i></td><td>5357 non joignable depuis le LAN</td></tr>
     <tr><td>4</td><td>Vérifier que le profil réseau actif est le bon</td><td><code>Get-NetConnectionProfile</code></td><td>« Public » sur les réseaux non maîtrisés</td></tr>
@@ -419,15 +501,23 @@ $ Get-NetTCPConnection -LocalPort 8000
     <li><b>Identification des services.</b> <code>--version-light</code> laisse certains services non identifiés (<code>microsoft-ds?</code>, <code>tcpwrapped</code>, <code>wsdapi?</code>). La fiabilité varie d'un scan à l'autre (5357 vu une fois comme <code>http</code>, une fois comme <code>wsdapi?</code>).</li>
     <li><b>Vulnérabilités.</b> Les scripts NSE ne couvrent qu'une liste finie de failles connues. Certains n'ont pas pu négocier SMB. L'absence de détection n'est pas une preuve d'absence.</li>
     <li><b>Instantané.</b> Les résultats décrivent l'état du 8 décembre 2026, 16:10–16:14. Les ports dynamiques (496xx, 6xxxx) changent après un redémarrage.</li>
+    <li><b>Défi avancé (facultatif) partiellement traité.</b> La comparaison loopback / interface privée est faite à partir de la table des connexions (§ 6.2, figure 1). Elle n'a pas été mesurée par un scan depuis un second poste du réseau privé : nous ne pouvons donc pas affirmer quels ports le pare-feu laisse réellement passer.</li>
     <li><b>Baseline subjective.</b> Le classement Good/Review dépend des ports approuvés. Approuver 445 aurait fait passer le constat SMB en « Good » sans rien changer à l'exposition (voir annexe C).</li>
   </ul>
 
   <h2 style="margin-top:20px">11. Conclusion</h2>
-  <p>La mission demandait de répondre à la question : <i>quels ports et services sont visibles sur une cible dont nous contrôlons l'accès ?</i> Sur notre poste Windows 10, <b>5 ports TCP</b> sont visibles dans le top 1000 et <b>22</b> sur l'ensemble des ports. Le croisement avec la table des connexions montre qu'une dizaine d'entre eux écoutent sur toutes les interfaces. Les autres sont confinés au bouclage.</p>
+  <p>La mission posait la question : <i>quels services sont réellement accessibles, et comment vérifier qu'une protection les rend moins exposés ?</i> Sur notre poste Windows 10, <b>5 ports TCP</b> sont visibles dans le top 1000 et <b>22</b> sur l'ensemble des ports. Le croisement avec la table des connexions montre qu'une dizaine d'entre eux écoutent sur toutes les interfaces. Les autres sont confinés au bouclage.</p>
   <p>L'expérience avant/après a montré le cycle complet : un service de test est <b>détecté</b> (avec son logiciel et sa version), <b>attribué</b> à son processus, <b>arrêté</b>, puis sa disparition est <b>vérifiée</b> par trois sources indépendantes. L'exposition prioritaire de la machine reste le service SMB, dont la signature n'est pas exigée. Nous recommandons de le désactiver s'il n'est pas utilisé, ou d'exiger la signature dans le cas contraire.</p>
   <p>Enfin, le projet illustre la différence entre une alerte et un fait. L'outil a affiché trois CVE, et notre analyse montre qu'aucune n'est applicable, dont une clairement erronée. Un inventaire de services est un point de départ pour décider. Ce n'est pas un verdict de vulnérabilité.</p>
 
-  <h2 style="margin-top:20px">Annexe A — Index des preuves</h2>
+  <h3>Références</h3>
+  <ul class="small">
+    <li>NIST SP 800-30 Rev.1, <i>Guide for Conducting Risk Assessments</i> — démarche impact × vraisemblance du § 8. csrc.nist.gov/pubs/sp/800/30/r1/final</li>
+    <li>NIST Cybersecurity Framework 2.0 — fonctions <i>Identify</i> (inventaire) et <i>Protect</i> (réduction de surface). nist.gov/cyberframework</li>
+    <li>Nmap Reference Guide et documentation NSE. nmap.org/book/man.html</li>
+  </ul>
+
+  <h2 style="margin-top:20px; break-before: page">Annexe A — Index des preuves</h2>
   <table>
     <tr><th style="width:42%">Fichier (dossier <code>preuves/</code>)</th><th>Contenu</th></tr>
     <tr><td><code>logs/00_ecoutes_initial.txt</code>, <code>00_nmap_initial.*</code></td><td>État initial, sans service de test</td></tr>
@@ -436,6 +526,8 @@ $ Get-NetTCPConnection -LocalPort 8000
     <tr><td><code>logs/02_remediation.txt</code></td><td>Identification du PID 12272 et arrêt</td></tr>
     <tr><td><code>logs/03_ecoutes_apres.txt</code>, <code>03_nmap_apres.*</code>, <code>03_curl_apres.txt</code></td><td>Vérification : port fermé, connexion refusée</td></tr>
     <tr><td><code>logs/04_nmap_tous_ports.*</code></td><td>Scan complet des 65 535 ports TCP</td></tr>
+    <tr><td><code>logs/05_verifications_manuelles.txt</code></td><td>Vérifications manuelles V2 à V4 (navigateur, configuration SMB, partages, 5357)</td></tr>
+    <tr><td><code>captures/05_navigateur_port5000.png</code></td><td>Vérification V2 dans le navigateur</td></tr>
     <tr><td><code>captures/01_scan_avant_port8000.png</code></td><td>Tableau de bord, inspection avant</td></tr>
     <tr><td><code>captures/02_scan_apres_port8000_ferme.png</code></td><td>Tableau de bord, inspection après</td></tr>
     <tr><td><code>captures/03_dashboard_historique.png</code>, <code>04_rapport_imprimable.png</code></td><td>Historique des scans, rapport imprimable généré par l'outil</td></tr>

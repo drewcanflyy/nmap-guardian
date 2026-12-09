@@ -1,18 +1,18 @@
 # Nmap Guardian
 
-## Livrables du mini-projet P2 (M111 — ENSIASD)
+## Livrables du mini-projet P2 — Groupe G1 (M111 — ENSIASD Taroudant)
 
-**Groupe P2 :** Souhail Ziane, Maroua Laaouichi, Oumayma Khatim, Soufiane Ikene, Bassma Chaikhoukh.
+**Groupe G1 :** Souhail Ziane, Maroua Laaouichi, Oumayma Khatim, Soufiane Ikene, Bassma Chaikhoukh.
 
 | Livrable | Emplacement |
 |---|---|
-| Rapport final (résultats et analyse) | [`rapport/rapport.pdf`](rapport/rapport.pdf) (source : [`rapport/rapport.html`](rapport/rapport.html)) |
-| Compte rendu d'avancement | [`rapport/compte_rendu_avancement.pdf`](rapport/compte_rendu_avancement.pdf) (source LaTeX à côté) |
-| Preuves : journaux Nmap, état des ports en écoute, curl, remédiation | [`preuves/logs/`](preuves/logs/) |
+| Rapport final (résultats et analyse) | [`rapport/M111_G1_P2_Rapport.pdf`](rapport/M111_G1_P2_Rapport.pdf) (source : [`rapport/M111_G1_P2_Rapport.html`](rapport/M111_G1_P2_Rapport.html)) |
+| Compte rendu d'avancement | [`rapport/M111_G1_P2_Avancement.pdf`](rapport/M111_G1_P2_Avancement.pdf) (source LaTeX à côté) |
+| Preuves : journaux Nmap, état des ports en écoute, curl, remédiation, vérifications manuelles | [`preuves/logs/`](preuves/logs/) |
 | Preuves : captures d'écran avant/après | [`preuves/captures/`](preuves/captures/) et [`docs/screenshots/`](docs/screenshots/) |
 | Preuves : historique des scans (XML Nmap brut et constats) | [`preuves/historique/`](preuves/historique/) |
 | Code source, configuration et scripts | [`app.py`](app.py), [`templates/`](templates/), [`static/`](static/), [`baseline.json`](baseline.json), [`requirements.txt`](requirements.txt), [`run.bat`](run.bat) |
-| Présentation de soutenance | [`presentation/soutenance.pdf`](presentation/soutenance.pdf) (source : [`presentation/soutenance.html`](presentation/soutenance.html)) |
+| Présentation de soutenance | [`presentation/M111_G1_P2_Presentation.pdf`](presentation/M111_G1_P2_Presentation.pdf) (source : [`presentation/M111_G1_P2_Presentation.html`](presentation/M111_G1_P2_Presentation.html)) |
 | Contributions de chaque membre | [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) |
 | Guide en darija | [`docs/guide-darija.md`](docs/guide-darija.md) |
 

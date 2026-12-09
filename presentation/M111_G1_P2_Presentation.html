@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Soutenance — Mini-projet P2 — Cartographie et services exposés</title>
+<title>M111_G1_P2 — Soutenance — Audit de la surface d'exposition réseau CyberCampus</title>
 <style>
   @page { size: 338.67mm 190.5mm; margin: 0; }
   :root { --bg:#0c1118; --panel:#141b25; --line:#263142; --ink:#e8edf4; --muted:#8d9bb0; --accent:#4aa8ff;
@@ -48,11 +48,11 @@
 
 <!-- 1. Titre -->
 <section class="slide" style="justify-content:center">
-  <div class="kicker">M111 · Introduction à la cybersécurité · Mini-projet P2</div>
-  <h1>Cartographie et services exposés<br><span style="color:var(--accent)">Nmap sur 127.0.0.1</span></h1>
-  <p style="font-size:17pt;max-width:230mm">Quels ports et services sont visibles sur une cible dont nous contrôlons l'accès ?</p>
+  <div class="kicker">M111 · ENSIASD Taroudant · Mini-projet P2 · Groupe G1</div>
+  <h1>Audit de la surface d'exposition<br><span style="color:var(--accent)">réseau CyberCampus</span></h1>
+  <p style="font-size:17pt;max-width:250mm">Quels services sont réellement accessibles, et comment vérifier qu'une protection les rend moins exposés ?</p>
   <p style="margin-top:14mm;font-size:13pt;color:var(--muted)">Souhail Ziane · Maroua Laaouichi · Oumayma Khatim · Soufiane Ikene · Bassma Chaikhoukh<br>Encadrant : Prof. AGALIT Mohamed Amine · ENSIASD · décembre 2026</p>
-  <div class="foot"><span>Groupe P2</span><span>github.com/drewcanflyy/nmap-guardian</span></div>
+  <div class="foot"><span>Groupe G1 · Nmap sur 127.0.0.1</span><span>github.com/drewcanflyy/nmap-guardian</span></div>
 </section>
 
 <!-- 2. Cadrage -->
@@ -119,7 +119,7 @@
 
 <span class="m">$ curl -sI 127.0.0.1:8000</span>  <span class="g">code 7 : refusé</span></pre></div>
   </div>
-  <p style="margin-top:6mm">Trois preuves indépendantes : <b>Nmap</b>, <b>curl</b> et <b>la table TCP</b>. Le journal du serveur montre aussi les sondes <code>GET /</code> de Nmap.</p>
+  <p style="margin-top:6mm">Vérifié à la main : <b>curl</b>, <b>table TCP</b> et <b>navigateur</b> (aussi pour 5000). <b>Le résultat du scan change après la modification</b> : c'est le critère de réussite de la fiche.</p>
   <div class="foot"><span>preuves/logs/01_* → 03_*</span><span>4</span></div>
 </section>
 
@@ -172,6 +172,7 @@
     <div>
       <ul>
         <li><b>Fait</b> : SMB écoute sur <code>::</code>, tenu par System (PID 4)</li>
+        <li><b>Vérifié à la main</b> : <code>RequireSecuritySignature False</code>, SMBv1 désactivé, partage <code>Users</code> → <code>C:\Users</code></li>
         <li><b>Risque</b> : relais NTLM et accès aux partages depuis le LAN</li>
         <li><b>Criticité</b> : impact 4 × vraisemblance 2 = <span class="d">8</span>, le premier risque de la matrice</li>
         <li><b>Action</b> : désactiver le partage s'il est inutile, sinon <code>RequireSecuritySignature $true</code></li>
